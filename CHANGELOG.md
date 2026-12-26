@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — release candidate, 2026-12-26
+
+- Align the Java client, protocol dependency and Python package with OpenRec v0.2.1. The request and diagnostics schemas are unchanged.
+- Use named push commands. Omit cmd for INSERT. Null and numeric commands now return HTTP 400 from the server.
+
 ## 0.2.0 — 2026-10-18
 
 - Align Go/Python recommendation diagnostics and HTTP errors with Java (HTTP failures now raise/return errors instead of empty responses).
