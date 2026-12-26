@@ -1,6 +1,6 @@
 # OpenRec SDK
 
-[v0.2.1 release candidate](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
+[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
 
 [![CI](https://github.com/open-rec/sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/open-rec/sdk/actions/workflows/ci.yml)
 ![JDK](https://img.shields.io/badge/JDK-21-ED8B00?logo=openjdk&logoColor=white)
