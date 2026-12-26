@@ -1,15 +1,16 @@
 # OpenRec SDK
 
-[v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md)
-
 [![CI](https://github.com/open-rec/sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/open-rec/sdk/actions/workflows/ci.yml)
 ![JDK](https://img.shields.io/badge/JDK-21-ED8B00?logo=openjdk&logoColor=white)
 ![Go](https://img.shields.io/badge/Go-1.20+-00ADD8?logo=go&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)
 
-Client libraries for the [OpenRec rec-server](https://github.com/open-rec/rec-server) HTTP API.
-All clients support batched user, item, and event pushes as well as legacy item, typed item, and
-typed user recommendations.
+Send batches of users, items and feedback events, then request personalized recommendations
+through the [OpenRec HTTP API](https://github.com/open-rec/rec-server#api).
+All three clients support typed item and user requests and the legacy item endpoint.
+After starting the demo, point your client at `http://127.0.0.1:13579`.
+
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Java](#java-client) · [Go](#go-client) · [Python](#python-client) · [API mapping](#api-mapping) · [v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 | Client | Runtime | Package |
 |---|---|---|
