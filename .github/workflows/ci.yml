@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
   python-client:
-    runs-on: ubuntu-latest
+    # setup-python provides the SDK's minimum Python 3.9 on 24.04, but not on 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out SDK
