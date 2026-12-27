@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-27
+
+- Align the Java protocol dependency and Python client package with OpenRec v0.2.2. The public recommendation API and diagnostics schema remain compatible with v0.2.1.
+- Use `go get github.com/open-rec/sdk/go-client@v0.2.2` for the Go module. Build the Java client with JDK 21 and the pinned rec-server protocol.
+
 ## 0.2.1 — 2026-12-26
 
 - Align the Java client, protocol dependency and Python package with OpenRec v0.2.1. The request and diagnostics schemas are unchanged.

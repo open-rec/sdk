@@ -10,11 +10,11 @@ through the [OpenRec HTTP API](https://github.com/open-rec/rec-server#api).
 All three clients support typed item and user requests and the legacy item endpoint.
 After starting the demo, point your client at `http://127.0.0.1:13579`.
 
-[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Java](#java-client) · [Go](#go-client) · [Python](#python-client) · [API mapping](#api-mapping) · [v0.2.1 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
+[OpenRec quick start](https://github.com/open-rec/openrec#quick-start) · [Java](#java-client) · [Go](#go-client) · [Python](#python-client) · [API mapping](#api-mapping) · [v0.2.2 release notes](RELEASE_NOTES.md) · [Changelog](CHANGELOG.md) · [Ask a question](https://github.com/open-rec/openrec/discussions/categories/q-a)
 
 | Client | Runtime | Package |
 |---|---|---|
-| [java-client](java-client) | JDK 21 | `com.openrec:rec-client:0.2.1` |
+| [java-client](java-client) | JDK 21 | `com.openrec:rec-client:0.2.2` |
 | [go-client](go-client) | Go 1.20+ | `github.com/open-rec/sdk/go-client` |
 | [python-client](python-client) | Python 3.9+ | distribution `openrec-client`, import `openrec` |
 
@@ -73,7 +73,7 @@ Add the installed client to a Maven project:
 <dependency>
     <groupId>com.openrec</groupId>
     <artifactId>rec-client</artifactId>
-    <version>0.2.1</version>
+    <version>0.2.2</version>
 </dependency>
 ```
 
