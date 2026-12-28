@@ -200,6 +200,10 @@ class RecClientTest(unittest.TestCase):
             client.recommend_users,
         ):
             result = method(RecommendRequest(debug=True)).data
+            self.assertEqual(result.context.trace_id, "list-42")
+            self.assertEqual(result.context.ab_id, "0a1b2c3d")
+            self.assertEqual(result.context.group_id, "B")
+            self.assertEqual(result.context.graph_version, "g2")
             self.assertEqual(result.recall_diagnostics[0].candidate_count, 12)
             self.assertEqual(result.results[0].recall_fusion_score, 0.9)
             self.assertIsNone(result.results[0].rank_score)

@@ -1,8 +1,6 @@
-# sdk v0.2.3
+# sdk v0.2.5
 
-Part of the OpenRec v0.2.3 source distribution.
+- Expose recommendation context and feedback attribution fields in Java, Go and Python. Retain the original one-based item position and request and trace IDs when sending feedback.
+- Use rec-proto 0.2.5 for Java. The Go module tag is `go-client/v0.2.5`.
 
-- Align the Java protocol dependency and client package versions with OpenRec v0.2.3. The recommendation API and recall diagnostics remain at contract version 1.
-- Build Java with JDK 21 and the matching rec-server protocol. The Go client uses the nested module tag `go-client/v0.2.3`.
-
-See the [component guide](README.md) for setup and configuration.
+For deployment and rollback, follow the [OpenRec v0.2.5 release notes](https://github.com/open-rec/openrec/blob/v0.2.5/RELEASE_NOTES.md).

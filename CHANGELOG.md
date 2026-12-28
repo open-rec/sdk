@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 — 2026-12-29
+
+- Expose recommendation context and feedback attribution fields in Java, Go and Python. Retain the original one-based item position and request and trace IDs when sending feedback.
+- Use rec-proto 0.2.5 for Java. The Go module tag is `go-client/v0.2.5`.
+
 ## 0.2.3 — 2026-12-28
 
 - Align the Java protocol dependency and client package versions with OpenRec v0.2.3. The recommendation API and recall diagnostics remain at contract version 1.

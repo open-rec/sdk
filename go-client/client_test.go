@@ -186,6 +186,10 @@ func TestSharedRecommendContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	data := response.Data
+	if data.Context == nil || data.Context.TraceID != "list-42" || data.Context.ABID != "0a1b2c3d" ||
+		data.Context.GroupID != "B" || data.Context.Revision != 2 {
+		t.Fatalf("context = %#v", data.Context)
+	}
 	if data.RecallDiagnostics[0].CandidateCount != 12 || *data.Results[0].RecallFusionScore != 0.9 || data.Results[0].RankScore != nil || data.DetailInfos[0].ID != "i1" {
 		t.Fatalf("data = %#v", data)
 	}

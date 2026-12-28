@@ -143,10 +143,29 @@ class RecallDiagnostic:
 
 
 @dataclass
+class RecommendationContext:
+    trace_id: Optional[str] = None
+    request_id: Optional[str] = None
+    target_type: Optional[str] = None
+    scene: Optional[str] = None
+    placement: Optional[str] = None
+    ab_id: Optional[str] = None
+    revision: Optional[int] = None
+    group_id: Optional[str] = None
+    runtime: Optional[str] = None
+    graph_version: Optional[str] = None
+    checksum: Optional[str] = None
+    source: Optional[str] = None
+    degraded: bool = False
+    timed_out: bool = False
+
+
+@dataclass
 class RecommendResponse(Generic[T]):
     results: list[ScoreResult] = field(default_factory=list)
     detail_infos: Optional[list[T]] = None
     recall_diagnostics: Optional[list[RecallDiagnostic]] = None
+    context: Optional[RecommendationContext] = None
 
 
 @dataclass

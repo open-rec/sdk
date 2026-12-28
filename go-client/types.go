@@ -74,10 +74,29 @@ type RecallDiagnostic struct {
 	CandidateCount int    `json:"candidateCount"`
 }
 
+// RecommendationContext identifies the actual graph and original list for feedback.
+type RecommendationContext struct {
+	TraceID      string `json:"traceId"`
+	RequestID    string `json:"requestId"`
+	TargetType   string `json:"targetType"`
+	Scene        string `json:"scene"`
+	Placement    string `json:"placement"`
+	ABID         string `json:"ab_id"`
+	Revision     int    `json:"revision"`
+	GroupID      string `json:"group_id"`
+	Runtime      string `json:"runtime"`
+	GraphVersion string `json:"graphVersion"`
+	Checksum     string `json:"checksum"`
+	Source       string `json:"source"`
+	Degraded     bool   `json:"degraded"`
+	TimedOut     bool   `json:"timedOut"`
+}
+
 type RecommendResponse[T any] struct {
-	RecallDiagnostics []RecallDiagnostic `json:"recallDiagnostics"`
-	Results           []ScoreResult      `json:"results"`
-	DetailInfos       []T                `json:"detailInfos"`
+	Context           *RecommendationContext `json:"context,omitempty"`
+	RecallDiagnostics []RecallDiagnostic     `json:"recallDiagnostics"`
+	Results           []ScoreResult          `json:"results"`
+	DetailInfos       []T                    `json:"detailInfos"`
 }
 
 type Item struct {

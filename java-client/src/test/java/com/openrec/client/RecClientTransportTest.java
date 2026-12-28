@@ -75,6 +75,9 @@ public class RecClientTransportTest {
         String payload = Files.readString(Path.of("../testdata/recommend.json"));
         RecClient client = client(200, payload, new AtomicBoolean());
         var data = client.recommendItems(new RecommendReq()).getData();
+        assertEquals("list-42", data.getContext().getTraceId());
+        assertEquals("0a1b2c3d", data.getContext().getAb_id());
+        assertEquals("B", data.getContext().getGroup_id());
         assertEquals(12, data.getRecallDiagnostics().get(0).getCandidateCount());
         assertEquals(0.9, data.getResults().get(0).getRecallFusionScore(), 0.0);
         assertNull(data.getResults().get(0).getRankScore());

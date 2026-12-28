@@ -3,6 +3,15 @@
   "status": true,
   "msg": "",
   "data": {
+    "context": {
+      "requestId": "request-42",
+      "traceId": "list-42",
+      "ab_id": "0a1b2c3d",
+      "group_id": "B",
+      "revision": 2,
+      "graphVersion": "g2",
+      "source": "experiment"
+    },
     "results": [
       {
         "id": "i1",

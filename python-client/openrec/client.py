@@ -11,6 +11,7 @@ from .models import (
     JsonRequest,
     JsonResponse,
     RecallDiagnostic,
+    RecommendationContext,
     RecommendRequest,
     RecommendResponse,
     ScoreResult,
@@ -164,6 +165,11 @@ def _recommend_response(
             _from_json(detail_type, value) for value in data["detailInfos"]
         ]
     result = RecommendResponse(
+        context=(
+            _from_json(RecommendationContext, data["context"])
+            if data.get("context") is not None
+            else None
+        ),
         results=[
             _from_json(ScoreResult, value)
             for value in (data.get("results") or [])
@@ -182,6 +188,10 @@ def _recommend_response(
 
 
 _PYTHON_NAMES = {
+    "requestId": "request_id",
+    "targetType": "target_type",
+    "graphVersion": "graph_version",
+    "timedOut": "timed_out",
     "candidateCount": "candidate_count",
     "deviceId": "device_id",
     "userId": "user_id",
