@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6 — 2026-12-29
+
+- Build the Java SDK against rec-proto 0.2.6 and pin its compatibility tests to the matching rec-server revision.
+- Keep the recommendation and feedback contracts unchanged. The Go module tag is `go-client/v0.2.6`.
+
 ## 0.2.5 — 2026-12-29
 
 - Expose recommendation context and feedback attribution fields in Java, Go and Python. Retain the original one-based item position and request and trace IDs when sending feedback.
