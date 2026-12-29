@@ -12,7 +12,7 @@ After starting the demo, point your client at `http://127.0.0.1:13579`.
 
 | Client | Runtime | Package |
 |---|---|---|
-| [java-client](java-client) | JDK 21 | `com.openrec:rec-client:0.2.5` |
+| [java-client](java-client) | JDK 21 | `com.openrec:rec-client:0.2.6` |
 | [go-client](go-client) | Go 1.20+ | `github.com/open-rec/sdk/go-client` |
 | [python-client](python-client) | Python 3.9+ | distribution `openrec-client`, import `openrec` |
 

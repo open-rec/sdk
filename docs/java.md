@@ -29,7 +29,7 @@ Add the installed client to a Maven project:
 <dependency>
     <groupId>com.openrec</groupId>
     <artifactId>rec-client</artifactId>
-    <version>0.2.5</version>
+    <version>0.2.6</version>
 </dependency>
 ```
 
