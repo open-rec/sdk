@@ -1,0 +1,22 @@
+[
+  "",
+  "null",
+  "[]",
+  "{}",
+  "{\"code\":400}",
+  "{\"status\":true}",
+  "{\"Code\":200,\"status\":true}",
+  "{\"code\":200,\"STATUS\":true}",
+  "{\"code\":null,\"status\":true}",
+  "{\"code\":200,\"status\":null}",
+  "{\"code\":true,\"status\":true}",
+  "{\"code\":\"200\",\"status\":true}",
+  "{\"code\":200.0,\"status\":true}",
+  "{\"code\":2147483648,\"status\":true}",
+  "{\"code\":200,\"status\":\"true\"}",
+  "{\"code\":200,\"status\":1}",
+  "{\"code\":200,\"status\":true} garbage",
+  "{\"code\":200,\"status\":true} {}",
+  "{\"code\":200,\"status\":true,}",
+  "{\"code\":200,\"status\":true,\"data\":NaN}"
+]

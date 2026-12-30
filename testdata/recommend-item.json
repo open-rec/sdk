@@ -10,7 +10,14 @@
       "group_id": "B",
       "revision": 2,
       "graphVersion": "g2",
-      "source": "experiment"
+      "source": "experiment",
+      "targetType": "item",
+      "scene": "home",
+      "placement": "guess",
+      "runtime": "blue",
+      "checksum": "hash-2",
+      "timedOut": false,
+      "degraded": false
     },
     "results": [
       {
@@ -28,7 +35,9 @@
     "detailInfos": [
       {
         "id": "i1",
-        "futureField": true
+        "futureField": true,
+        "subcategory": "science",
+        "pubTime": "1710000000"
       }
     ],
     "recallDiagnostics": [

@@ -1,0 +1,16 @@
+{
+  "requestId": "push-user",
+  "body": {
+    "cmd": "INSERT",
+    "data": [
+      {
+        "id": "u1",
+        "deviceId": "d1",
+        "age": 23,
+        "tags": [
+          "science"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "requestId": "push-item",
+  "body": {
+    "cmd": "INSERT",
+    "data": [
+      {
+        "id": "i1",
+        "weight": 0,
+        "subcategory": "science",
+        "scene": "home",
+        "pubTime": "1710000000",
+        "status": 1
+      }
+    ]
+  }
+}

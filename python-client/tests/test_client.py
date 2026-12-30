@@ -186,7 +186,7 @@ class RecClientTest(unittest.TestCase):
 
     def test_shared_recommend_contract(self):
         payload = (
-            Path(__file__).parents[2] / "testdata/recommend.json"
+            Path(__file__).parents[2] / "testdata/recommend-item.json"
         ).read_bytes()
 
         class FixtureOpener:
@@ -197,7 +197,6 @@ class RecClientTest(unittest.TestCase):
         for method in (
             client.recommend,
             client.recommend_items,
-            client.recommend_users,
         ):
             result = method(RecommendRequest(debug=True)).data
             self.assertEqual(result.context.trace_id, "list-42")
@@ -208,30 +207,6 @@ class RecClientTest(unittest.TestCase):
             self.assertEqual(result.results[0].recall_fusion_score, 0.9)
             self.assertIsNone(result.results[0].rank_score)
             self.assertEqual(result.detail_infos[0].id, "i1")
-
-    def test_null_response_and_business_errors(self):
-        class FixtureOpener:
-            def __init__(self, payload):
-                self.payload = payload
-
-            def open(self, request, timeout=None):
-                return Response(self.payload)
-
-        client = RecClient(
-            "http://openrec.test", opener=FixtureOpener(b"null")
-        )
-        with self.assertRaises(ValueError):
-            client.recommend_items(RecommendRequest())
-        client = RecClient(
-            "http://openrec.test",
-            opener=FixtureOpener(
-                b'{"code":400,"status":false,"msg":"bad","data":null}'
-            ),
-        )
-        response = client.recommend_items(RecommendRequest())
-        self.assertEqual(response.code, 400)
-        self.assertFalse(response.status)
-        self.assertIsNone(response.data)
 
     def test_transport_and_json_errors_are_raised(self):
         class TransportOpener:

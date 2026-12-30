@@ -1,10 +1,15 @@
 import json
 from dataclasses import fields
+from functools import cache
 from typing import Any, Optional, TypeVar
 from urllib.error import HTTPError
 from urllib.request import OpenerDirector, Request, build_opener
 
 from .models import (
+    _JSON_NAMES,
+    CODE_SUCCESS,
+    TARGET_ITEM,
+    TARGET_USER,
     EventRequest,
     Item,
     ItemRequest,
@@ -94,26 +99,36 @@ class RecClient:
     def recommend_request(
         self, request: JsonRequest[RecommendRequest]
     ) -> JsonResponse[RecommendResponse[Item]]:
-        raw = self._post("/api/recommend", request)
+        raw = self._post("/api/recommend", request, TARGET_ITEM)
         return _recommend_response(raw, Item)
 
     def recommend_items_request(
         self, request: JsonRequest[RecommendRequest]
     ) -> JsonResponse[RecommendResponse[Item]]:
-        raw = self._post("/api/recommend/item", request)
+        raw = self._post("/api/recommend/item", request, TARGET_ITEM)
         return _recommend_response(raw, Item)
 
     def recommend_users_request(
         self, request: JsonRequest[RecommendRequest]
     ) -> JsonResponse[RecommendResponse[User]]:
-        raw = self._post("/api/recommend/user", request)
+        raw = self._post("/api/recommend/user", request, TARGET_USER)
         return _recommend_response(raw, User)
 
     def _post(
-        self, path: str, envelope: JsonRequest[Any]
+        self,
+        path: str,
+        envelope: JsonRequest[Any],
+        target: Optional[str] = None,
     ) -> JsonResponse[Any]:
+        wire = envelope.to_dict()
+        if target is not None:
+            # to_dict copies the body and params so the caller can reuse them.
+            body = wire["body"]
+            body["targetType"] = target
+            if "targetType" in body.get("params", {}):
+                body["params"]["targetType"] = target
         payload = json.dumps(
-            envelope.to_dict(), separators=(",", ":")
+            wire, separators=(",", ":"), allow_nan=False
         ).encode()
         request = Request(
             self.endpoint + path,
@@ -136,12 +151,17 @@ class RecClient:
             if not 200 <= status < 300:
                 detail = response.read(1024).decode("utf-8", errors="replace")
                 raise RecClientHttpException(status, detail)
-            raw = json.load(response)
+            raw = json.load(response, parse_constant=_invalid_number)
         if not isinstance(raw, dict):
             raise ValueError("OpenRec returned a non-object response")
+        code, status = raw.get("code"), raw.get("status")
+        if type(code) is not int or not -(2**31) <= code < 2**31:
+            raise ValueError("OpenRec response requires an integer code")
+        if not isinstance(status, bool):
+            raise ValueError("OpenRec response requires a boolean status")
         return JsonResponse(
-            code=raw.get("code", 0),
-            status=raw.get("status", False),
+            code=code,
+            status=status,
             msg=raw.get("msg", ""),
             data=raw.get("data"),
         )
@@ -153,12 +173,23 @@ class RecClient:
         return JsonRequest(body=body, request_id=request_id)
 
 
+def _invalid_number(token: str) -> None:
+    raise ValueError(f"Invalid JSON number: {token}")
+
+
 def _recommend_response(
     response: JsonResponse[dict[str, Any]], detail_type: type[T]
 ) -> JsonResponse[RecommendResponse[T]]:
-    if response.data is None:
-        return JsonResponse(response.code, response.status, response.msg, None)
     data = response.data
+    if response.status and response.code == CODE_SUCCESS:
+        if not isinstance(data, dict) or not isinstance(
+            data.get("results"), list
+        ):
+            raise ValueError("OpenRec recommendation requires a results array")
+    if data is None:
+        return JsonResponse(response.code, response.status, response.msg, None)
+    if not isinstance(data, dict):
+        raise ValueError("OpenRec recommendation data must be an object")
     details: Optional[list[T]] = None
     if data.get("detailInfos") is not None:
         details = [
@@ -187,36 +218,16 @@ def _recommend_response(
     return JsonResponse(response.code, response.status, response.msg, result)
 
 
-_PYTHON_NAMES = {
-    "requestId": "request_id",
-    "targetType": "target_type",
-    "graphVersion": "graph_version",
-    "timedOut": "timed_out",
-    "candidateCount": "candidate_count",
-    "deviceId": "device_id",
-    "userId": "user_id",
-    "itemId": "item_id",
-    "traceId": "trace_id",
-    "isLogin": "is_login",
-    "extFields": "ext_fields",
-    "pubTime": "pub_time",
-    "modifyTime": "modify_time",
-    "expireTime": "expire_time",
-    "registerTime": "register_time",
-    "loginTime": "login_time",
-    "recallFrom": "recall_from",
-    "recallScore": "recall_score",
-    "recallFusionScore": "recall_fusion_score",
-    "rankScore": "rank_score",
-    "recallScores": "recall_scores",
-}
+@cache
+def _field_names(model_type: type) -> dict[str, str]:
+    return {
+        _JSON_NAMES.get(field.name, field.name): field.name
+        for field in fields(model_type)
+    }
 
 
 def _from_json(model_type: type[T], value: dict[str, Any]) -> T:
-    known = {field.name for field in fields(model_type)}
-    values = {
-        _PYTHON_NAMES.get(key, key): item
-        for key, item in value.items()
-        if _PYTHON_NAMES.get(key, key) in known
-    }
-    return model_type(**values)
+    if not isinstance(value, dict):
+        raise ValueError(f"Expected a JSON object for {model_type.__name__}")
+    names = _field_names(model_type)
+    return model_type(**{names[k]: v for k, v in value.items() if k in names})

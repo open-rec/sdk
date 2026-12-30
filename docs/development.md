@@ -2,8 +2,16 @@
 
 [OpenRec SDK](../README.md)
 
-Java is the reference SDK contract. All three clients consume `testdata/recommend.json` in their
-tests to verify diagnostics, nullable scores, typed details, and tolerance of unknown fields.
+All clients use the [shared fixtures](../testdata) to check the same HTTP contract.
+
+| Fixture | What it verifies |
+|---|---|
+| `recommend-item.json`, `recommend-user.json` | Typed details, optional scores, experiment context, diagnostics and unknown fields |
+| `push-item.json`, `push-user.json`, `push-event.json` | Outgoing request envelopes, defaults and attribution IDs |
+| `business-error.json`, `invalid-response.json` | Business failures and malformed protocol responses |
+
+With sibling checkouts, run `python3 ../openrec/scripts/ci/verify_sdk_feature_contract.py`
+from the SDK root to compare Python and Go field names with the Java protocol.
 
 Formatting is enforced in CI: Java uses Spotless with the Alibaba Eclipse profile; Python uses
 Ruff with PEP 8 E/W checks, four-space indentation and a 79-character line limit; Go uses standard
@@ -24,6 +32,7 @@ cd ../go-client
 gofmt -w .
 go vet ./...
 go test ./...
+go test -race ./...  # Requires a Go race-detector platform and a C compiler
 
 # Python: PEP 8 linting/formatting and standard-library tests
 cd ../python-client

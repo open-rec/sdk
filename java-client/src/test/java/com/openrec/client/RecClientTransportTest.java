@@ -72,7 +72,7 @@ public class RecClientTransportTest {
 
     @Test
     public void sharedRecommendationContract() throws IOException {
-        String payload = Files.readString(Path.of("../testdata/recommend.json"));
+        String payload = Files.readString(Path.of("../testdata/recommend-item.json"));
         RecClient client = client(200, payload, new AtomicBoolean());
         var data = client.recommendItems(new RecommendReq()).getData();
         assertEquals("list-42", data.getContext().getTraceId());
@@ -82,8 +82,6 @@ public class RecClientTransportTest {
         assertEquals(0.9, data.getResults().get(0).getRecallFusionScore(), 0.0);
         assertNull(data.getResults().get(0).getRankScore());
         assertEquals("i1", data.getDetailInfos().get(0).getId());
-        assertEquals(12, client(200, payload, new AtomicBoolean()).recommendUsers(new RecommendReq()).getData()
-                .getRecallDiagnostics().get(0).getCandidateCount());
     }
 
     private RecClient client(int status, String text, AtomicBoolean closed) {
