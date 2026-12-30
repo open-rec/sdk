@@ -94,18 +94,36 @@ func (c *Client) RecommendUsers(ctx context.Context, request RecommendRequest) (
 }
 
 func (c *Client) RecommendWithRequest(ctx context.Context, request JSONRequest[RecommendRequest]) (*JSONResponse[RecommendResponse[Item]], error) {
-	defaultRecommendTarget(&request.Body)
-	return post[RecommendResponse[Item]](ctx, c, recommendPath, request)
+	return recommend[Item](ctx, c, recommendPath, TargetItem, request)
 }
 
 func (c *Client) RecommendItemsWithRequest(ctx context.Context, request JSONRequest[RecommendRequest]) (*JSONResponse[RecommendResponse[Item]], error) {
-	defaultRecommendTarget(&request.Body)
-	return post[RecommendResponse[Item]](ctx, c, recommendItemPath, request)
+	return recommend[Item](ctx, c, recommendItemPath, TargetItem, request)
 }
 
 func (c *Client) RecommendUsersWithRequest(ctx context.Context, request JSONRequest[RecommendRequest]) (*JSONResponse[RecommendResponse[User]], error) {
-	defaultRecommendTarget(&request.Body)
-	return post[RecommendResponse[User]](ctx, c, recommendUserPath, request)
+	return recommend[User](ctx, c, recommendUserPath, TargetUser, request)
+}
+
+func recommend[T any](ctx context.Context, client *Client, path, target string, request JSONRequest[RecommendRequest]) (*JSONResponse[RecommendResponse[T]], error) {
+	request.Body.TargetType = target
+	// The request is passed by value but its params map can be shared.
+	if _, ok := request.Body.Params["targetType"]; ok {
+		params := request.Body.Params
+		request.Body.Params = make(map[string]any, len(params))
+		for k, v := range params {
+			request.Body.Params[k] = v
+		}
+		request.Body.Params["targetType"] = target
+	}
+	result, err := post[RecommendResponse[T]](ctx, client, path, request)
+	if err != nil {
+		return nil, err
+	}
+	if result.Code == CodeSuccess && result.Status && (result.Data == nil || result.Data.Results == nil) {
+		return nil, errors.New("openrec: recommendation requires a results array")
+	}
+	return result, nil
 }
 
 func post[T any](ctx context.Context, client *Client, path string, payload any) (*JSONResponse[T], error) {
@@ -135,12 +153,37 @@ func post[T any](ctx context.Context, client *Client, path string, payload any) 
 		return nil, &HTTPError{StatusCode: response.StatusCode, ResponseBody: string(detail)}
 	}
 
-	var result *JSONResponse[T]
-	if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+	body, err = io.ReadAll(response.Body)
+	if err != nil {
+		return nil, fmt.Errorf("openrec: read response: %w", err)
+	}
+	return decodeResponse[T](body)
+}
+
+func decodeResponse[T any](body []byte) (*JSONResponse[T], error) {
+	// Struct decoding would also accept "Code" or "STATUS" as protocol fields.
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(body, &raw); err != nil {
 		return nil, fmt.Errorf("openrec: decode response: %w", err)
 	}
-	if result == nil {
-		return nil, errors.New("openrec: null response")
+	var code *int32
+	var status *bool
+	if err := json.Unmarshal(raw["code"], &code); err != nil || code == nil {
+		return nil, errors.New("openrec: response requires an integer code")
+	}
+	if err := json.Unmarshal(raw["status"], &status); err != nil || status == nil {
+		return nil, errors.New("openrec: response requires a boolean status")
+	}
+	result := &JSONResponse[T]{Code: int(*code), Status: *status}
+	if msg, ok := raw["msg"]; ok {
+		if err := json.Unmarshal(msg, &result.Msg); err != nil {
+			return nil, fmt.Errorf("openrec: decode message: %w", err)
+		}
+	}
+	if data, ok := raw["data"]; ok {
+		if err := json.Unmarshal(data, &result.Data); err != nil {
+			return nil, fmt.Errorf("openrec: decode data: %w", err)
+		}
 	}
 	return result, nil
 }
@@ -150,12 +193,6 @@ func defaultPushCmd(cmd PushCmd) PushCmd {
 		return PushInsert
 	}
 	return cmd
-}
-
-func defaultRecommendTarget(request *RecommendRequest) {
-	if request.TargetType == "" {
-		request.TargetType = TargetItem
-	}
 }
 
 func newRequestID() string {

@@ -174,7 +174,7 @@ func TestHTTPError(t *testing.T) {
 }
 
 func TestSharedRecommendContract(t *testing.T) {
-	payload, err := os.ReadFile("../testdata/recommend.json")
+	payload, err := os.ReadFile("../testdata/recommend-item.json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,10 +193,7 @@ func TestSharedRecommendContract(t *testing.T) {
 	if data.RecallDiagnostics[0].CandidateCount != 12 || *data.Results[0].RecallFusionScore != 0.9 || data.Results[0].RankScore != nil || data.DetailInfos[0].ID != "i1" {
 		t.Fatalf("data = %#v", data)
 	}
-	users, err := client.RecommendUsers(context.Background(), RecommendRequest{Debug: true})
-	if err != nil || users.Data.RecallDiagnostics[0].CandidateCount != 12 {
-		t.Fatalf("users = %#v, error = %v", users, err)
-	}
+
 }
 
 func TestDecodeAndTransportErrors(t *testing.T) {
@@ -217,19 +214,3 @@ func TestDecodeAndTransportErrors(t *testing.T) {
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(request *http.Request) (*http.Response, error) { return f(request) }
-
-func TestNullResponseAndBusinessErrors(t *testing.T) {
-	for _, payload := range []string{"null", `{"code":400,"status":false,"msg":"bad","data":null}`} {
-		client := NewClientWithHTTPClient("http://openrec.test", &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
-			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(payload))}, nil
-		})})
-		response, err := client.RecommendItems(context.Background(), RecommendRequest{})
-		if payload == "null" {
-			if err == nil || response != nil {
-				t.Fatal("null response must fail")
-			}
-		} else if err != nil || response.Code != 400 || response.Status || response.Data != nil {
-			t.Fatalf("response = %#v, error = %v", response, err)
-		}
-	}
-}

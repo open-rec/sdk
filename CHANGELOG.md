@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.7 — 2026-12-30
+
+- Check Java, Python and Go clients against shared request and response fixtures for item, user and event operations.
+- Reject malformed response envelopes and bound HTTP error details to 1,024 bytes. Preserve the business response on valid HTTP success.
+- Build the Java client against rec-proto 0.2.7. Publish the Go module under `go-client/v0.2.7`.
+
 ## 0.2.6 — 2026-12-29
 
 - Build the Java SDK against rec-proto 0.2.6 and pin its compatibility tests to the matching rec-server revision.

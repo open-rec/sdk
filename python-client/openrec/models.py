@@ -198,6 +198,8 @@ _JSON_NAMES = {
     "register_time": "registerTime",
     "login_time": "loginTime",
     "target_type": "targetType",
+    "graph_version": "graphVersion",
+    "timed_out": "timedOut",
     "detail_infos": "detailInfos",
     "recall_diagnostics": "recallDiagnostics",
     "candidate_count": "candidateCount",

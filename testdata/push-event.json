@@ -1,0 +1,20 @@
+{
+  "requestId": "push-event",
+  "body": {
+    "cmd": "INSERT",
+    "data": [
+      {
+        "eventId": "action-1",
+        "userId": "u1",
+        "itemId": "i1",
+        "traceId": "list-42",
+        "requestId": "request-42",
+        "position": 1,
+        "scene": "home",
+        "type": "expose",
+        "time": "1710000010",
+        "isLogin": true
+      }
+    ]
+  }
+}

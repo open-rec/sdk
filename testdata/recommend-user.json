@@ -1,0 +1,46 @@
+{
+  "code": 200,
+  "status": true,
+  "msg": "",
+  "data": {
+    "context": {
+      "requestId": "request-43",
+      "traceId": "list-43",
+      "targetType": "user",
+      "scene": "home",
+      "runtime": "default",
+      "graphVersion": "g3",
+      "degraded": true,
+      "timedOut": true
+    },
+    "results": [
+      {
+        "id": "u2",
+        "score": 0.5,
+        "recallScore": null,
+        "rankScore": 0,
+        "recallScores": {
+          "user-cf-u2u": 0.5
+        }
+      }
+    ],
+    "detailInfos": [
+      {
+        "id": "u2",
+        "deviceId": "d2",
+        "tags": [
+          "science"
+        ],
+        "futureField": 4
+      }
+    ],
+    "recallDiagnostics": [
+      {
+        "node": "users",
+        "channel": "user-cf-u2u",
+        "status": "success",
+        "candidateCount": 8
+      }
+    ]
+  }
+}

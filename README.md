@@ -12,7 +12,7 @@ After starting the demo, point your client at `http://127.0.0.1:13579`.
 
 | Client | Runtime | Package |
 |---|---|---|
-| [java-client](java-client) | JDK 21 | `com.openrec:rec-client:0.2.6` |
+| [java-client](java-client) | JDK 21 | `com.openrec:rec-client:0.2.7` |
 | [go-client](go-client) | Go 1.20+ | `github.com/open-rec/sdk/go-client` |
 | [python-client](python-client) | Python 3.9+ | distribution `openrec-client`, import `openrec` |
 
@@ -22,6 +22,7 @@ After starting the demo, point your client at `http://127.0.0.1:13579`.
 | [Go client](docs/go.md) | Import the Go module, set deadlines and handle transport errors. |
 | [Python client](docs/python.md) | Install the package and call the typed APIs. |
 | [API mapping](docs/api.md) | Map operations to HTTP paths and preserve attribution IDs across retries. |
+| [Experiment feedback](docs/api.md#online-experiments) | Connect the original recommendation list to exposures and clicks in all three clients. |
 | [Error handling](docs/errors.md) | Check protocol and HTTP failures, readiness and retry behavior. |
 | [Development](docs/development.md) | Run client tests and formatting checks against shared fixtures. |
 

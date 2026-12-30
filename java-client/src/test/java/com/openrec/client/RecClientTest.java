@@ -10,7 +10,6 @@ import com.openrec.proto.biz.recommend.RecommendRes;
 import com.openrec.proto.model.Event;
 import com.openrec.proto.model.Item;
 import com.openrec.proto.model.User;
-import com.openrec.proto.model.User;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Protocol;

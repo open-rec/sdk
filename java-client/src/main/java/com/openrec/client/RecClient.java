@@ -14,7 +14,6 @@ import com.openrec.proto.model.User;
 import okhttp3.*;
 
 import java.io.IOException;
-import java.lang.reflect.Type;
 
 public class RecClient {
 
@@ -28,8 +27,15 @@ public class RecClient {
     private static final String PUSH_USER_PATH = PUSH_PATH + "/user";
     private static final String PUSH_EVENT_PATH = PUSH_PATH + "/event";
 
-    private String endpoint;
-    private OkHttpClient client;
+    private static final TypeToken<JsonRes<String>> PUSH = new TypeToken<>() {
+    };
+    private static final TypeToken<JsonRes<RecommendRes<Item>>> ITEMS = new TypeToken<>() {
+    };
+    private static final TypeToken<JsonRes<RecommendRes<User>>> USERS = new TypeToken<>() {
+    };
+
+    private final String endpoint;
+    private final OkHttpClient client;
 
     public RecClient(String endpoint) {
         this(endpoint, new OkHttpClient());
@@ -40,13 +46,8 @@ public class RecClient {
         this.client = client;
     }
 
-    private <RES> JsonRes<RES> post(String path, Object data, Class clazz) {
-        Type type = TypeToken.getParameterized(JsonRes.class, clazz).getType();
-        return post(path, data, type);
-    }
-
-    private <RES> JsonRes<RES> post(String path, Object data, Type type) {
-        RequestBody requestBody = RequestBody.create(PROTOCOL_TYPE, ToolUtils.objToJson(data));
+    private <T> JsonRes<T> post(String path, String json, TypeToken<JsonRes<T>> responseType) {
+        RequestBody requestBody = RequestBody.create(PROTOCOL_TYPE, json);
         Request request = new Request.Builder()
                 .url(endpoint + path)
                 .post(requestBody)
@@ -59,11 +60,7 @@ public class RecClient {
             if (strRes.body() == null) {
                 throw new IOException("OpenRec returned an empty response body");
             }
-            JsonRes<RES> result = ToolUtils.jsonToResponse(strRes.body().string(), type);
-            if (result == null) {
-                throw new IOException("OpenRec returned a null response");
-            }
-            return result;
+            return ToolUtils.jsonToResponse(strRes.body().string(), responseType.getType());
         } catch (IOException e) {
             throw new RuntimeException("OpenRec request failed: " + path, e);
         }
@@ -94,29 +91,26 @@ public class RecClient {
     }
 
     public JsonRes<String> pushItems(JsonReq<ItemReq> itemReq) {
-        return post(PUSH_ITEM_PATH, itemReq, String.class);
+        return post(PUSH_ITEM_PATH, ToolUtils.objToJson(itemReq), PUSH);
     }
 
     public JsonRes<String> pushUsers(JsonReq<UserReq> userReq) {
-        return post(PUSH_USER_PATH, userReq, String.class);
+        return post(PUSH_USER_PATH, ToolUtils.objToJson(userReq), PUSH);
     }
 
     public JsonRes<String> pushEvents(JsonReq<EventReq> eventReq) {
-        return post(PUSH_EVENT_PATH, eventReq, String.class);
+        return post(PUSH_EVENT_PATH, ToolUtils.objToJson(eventReq), PUSH);
     }
 
     public JsonRes<RecommendRes<Item>> recommend(JsonReq<RecommendReq> recReq) {
-        return post(RECOMMEND_PATH, recReq, new TypeToken<JsonRes<RecommendRes<Item>>>() {
-        }.getType());
+        return post(RECOMMEND_PATH, ToolUtils.recommendationJson(recReq, RecommendReq.TARGET_ITEM), ITEMS);
     }
 
     public JsonRes<RecommendRes<Item>> recommendItems(JsonReq<RecommendReq> recReq) {
-        return post(RECOMMEND_ITEM_PATH, recReq, new TypeToken<JsonRes<RecommendRes<Item>>>() {
-        }.getType());
+        return post(RECOMMEND_ITEM_PATH, ToolUtils.recommendationJson(recReq, RecommendReq.TARGET_ITEM), ITEMS);
     }
 
     public JsonRes<RecommendRes<User>> recommendUsers(JsonReq<RecommendReq> recReq) {
-        return post(RECOMMEND_USER_PATH, recReq, new TypeToken<JsonRes<RecommendRes<User>>>() {
-        }.getType());
+        return post(RECOMMEND_USER_PATH, ToolUtils.recommendationJson(recReq, RecommendReq.TARGET_USER), USERS);
     }
 }
